@@ -50,6 +50,10 @@ MUST_RUN_CARRIERS = frozenset(
     }
 )
 
+#: Total upstream emissions (tCO2) of the bioliquids potential, only present with
+#: ``sector.unsustainable_biomass_upstream_emissions``.
+BIOLIQUIDS_EMISSIONS_COLUMN = "unsustainable bioliquids upstream emissions"
+
 #: ``factors`` key applied to every country without an explicit entry.
 DEFAULT_FACTOR_KEY = "default"
 
@@ -109,6 +113,13 @@ def scale_biomass_potentials(potentials: pd.DataFrame, params: dict) -> pd.DataF
     -------
     :
         A scaled copy of ``potentials``. The input is never modified in place.
+
+    Raises
+    ------
+    ValueError
+        If unsustainable bioliquids would be scaled while the table carries their
+        upstream emissions. ``add_biomass`` divides these by the potential, so scaling
+        only the potential would distort the emissions per MWh.
     """
     if not params.get("enable", False):
         logger.info("Biomass potential scaling disabled, passing potentials through.")
@@ -134,6 +145,18 @@ def scale_biomass_potentials(potentials: pd.DataFrame, params: dict) -> pd.DataF
     if not scaled:
         logger.info("All biomass scaling factors are 1.0, potentials unchanged.")
         return potentials
+
+    if (
+        "unsustainable bioliquids" in columns
+        and BIOLIQUIDS_EMISSIONS_COLUMN in potentials.columns
+    ):
+        raise ValueError(
+            "Cannot scale 'unsustainable bioliquids' together with their upstream "
+            "emissions: the emissions per MWh would be wrong. Disable "
+            "sector.unsustainable_biomass_upstream_emissions or remove "
+            "'unsustainable bioliquids' from "
+            "mods.cross_sec.biomass_potential_scaling.carriers."
+        )
 
     must_run = sorted(set(columns) & MUST_RUN_CARRIERS)
     if must_run and max(scaled.values()) > 1.0:

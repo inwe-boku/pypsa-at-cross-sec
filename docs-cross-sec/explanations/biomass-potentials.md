@@ -68,11 +68,12 @@ Scaling the table rather than the network keeps generator `p_nom`, `e_sum_min` a
 `e_sum_max` consistent across every planning horizon of the myopic loop without touching
 PyPSA component internals. The business logic lives in `mods/cross_sec/biomass.py`.
 
-Configuration, under `mods.cross_sec` in `config/config.cross-sec.yaml`:
+Defaults, under `mods.cross_sec` in `config/config.cross-sec.yaml`. The `Snakefile` loads
+this file on every run; scaling is off there, and the campaign configs switch it on:
 
 ```yaml
   biomass_potential_scaling:
-    enable: true
+    enable: false
     carriers:
     - solid biomass
     - biogas
@@ -95,6 +96,9 @@ Configuration, under `mods.cross_sec` in `config/config.cross-sec.yaml`:
   is added the same way in `add_biomass`. `not included` is never read by `add_biomass`
   and is never scaled either way.
 - A factor of `1.0` everywhere, or `enable: false`, passes the table through unchanged.
+- `unsustainable bioliquids` cannot be scaled together with
+  `sector.unsustainable_biomass_upstream_emissions: true`: the emissions per MWh would be
+  wrong, so the rule stops with an error.
 
 > [!WARNING]
 > **Scaling up must-run carriers**

@@ -31,8 +31,10 @@ artifact, not `mods/`, `evals/`, or `scripts/pypsa-at/`); verified instead by ru
 the notebook against the real (partially solved) campaigns on disk.
 """
 
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -77,7 +79,7 @@ REGION_SCOPES: dict[str, str | None] = {
 # Bumped whenever extract_metrics()'s output schema or logic changes, so a code change
 # doesn't silently keep serving stale cached rows computed under the old logic (the
 # mtime check alone can't catch that, since the source .nc file didn't change).
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 TERMINATION_RE = re.compile(r"Termination condition:\s*(\S+)")
 
@@ -332,7 +334,7 @@ def _price_per_location(n, carrier: str) -> pd.DataFrame:
     )
 
 
-def extract_metrics(n, sector_map: dict[str, str]) -> pd.DataFrame:
+def extract_metrics(n) -> pd.DataFrame:
     """
     Extract the statistics needed for the biomass sensitivity notebook.
 
@@ -346,26 +348,21 @@ def extract_metrics(n, sector_map: dict[str, str]) -> pd.DataFrame:
     n
         A loaded, statistics-patched pypsa.Network (as produced by
         ``evals.fileio.read_networks``).
-    sector_map
-        Mapping from end-use Link/Load carrier name to a human-readable sector label,
-        applied to the sector-use breakdown. Carriers touching a biomass bus that are
-        not in this map fall into an "(unmapped)" bucket rather than being dropped
-        silently.
 
     Returns
     -------
     :
         Tidy long-format DataFrame with columns ``metric``, ``carrier``,
-        ``bus_carrier``, ``location``, ``value``, ``weight``, ``sector``, ``unit``.
+        ``bus_carrier``, ``location``, ``value``, ``weight``, ``unit``.
         One of four ``metric`` values: "sector_use", "total_biomass_use",
         "biomass_price", "carrier_supply". ``weight`` is only populated for
         "biomass_price" rows (see :func:`weighted_price`).
     """
     frames = []
 
-    # Q2 - sector use: withdrawal from the primary biomass buses, bucketed by carrier
-    # into a sector via sector_map. Inter-regional transport links are dropped first
-    # since they do not represent end use.
+    # Q2 - sector use: withdrawal from the primary biomass buses per carrier; the
+    # sector labels are added after caching, see add_sectors(). Inter-regional
+    # transport links are dropped since they do not represent end use.
     sector_withdrawal = n.statistics.withdrawal(
         bus_carrier=BIOMASS_PRIMARY_BUS_CARRIERS,
         groupby=["carrier", "bus_carrier", "location"],
@@ -375,11 +372,7 @@ def extract_metrics(n, sector_map: dict[str, str]) -> pd.DataFrame:
             BIOMASS_TRANSPORT_CARRIERS
         )
     ]
-    sector_frame = _series_to_tidy(sector_withdrawal, "sector_use")
-    sector_frame["sector"] = (
-        sector_frame["carrier"].map(sector_map).fillna("(unmapped)")
-    )
-    frames.append(sector_frame)
+    frames.append(_series_to_tidy(sector_withdrawal, "sector_use"))
 
     # Q4 - total biomass dispatched (per primary carrier; sum in the notebook for the
     # headline total). Transport links also show up as "supply" at the destination
@@ -412,6 +405,31 @@ def extract_metrics(n, sector_map: dict[str, str]) -> pd.DataFrame:
     result = pd.concat(frames, ignore_index=True)
     result["unit"] = np.where(result["metric"] == "biomass_price", "EUR/MWh", "MWh")
     return result
+
+
+def add_sectors(frame: pd.DataFrame, sector_map: dict[str, str]) -> pd.DataFrame:
+    """
+    Label the "sector_use" rows with their sector.
+
+    Applied to cached rows on every load, so editing the mapping takes effect without
+    recomputing the cache.
+
+    Parameters
+    ----------
+    frame
+        Tidy metric rows, as produced by :func:`extract_metrics`.
+    sector_map
+        Mapping from end-use Link/Load carrier name to a human-readable sector label.
+        Carriers touching a biomass bus that are not in this map fall into an
+        "(unmapped)" bucket rather than being dropped silently.
+
+    Returns
+    -------
+    :
+        A copy of ``frame`` with a ``sector`` column, empty for all other metrics.
+    """
+    sectors = frame["carrier"].map(sector_map).fillna("(unmapped)")
+    return frame.assign(sector=sectors.where(frame["metric"] == "sector_use"))
 
 
 def select_region(frame: pd.DataFrame, scope: str) -> pd.DataFrame:
@@ -483,6 +501,27 @@ def cache_path(root: Path, scenario: str, year: str) -> Path:
     return root / ".cache" / f"{scenario}_{year}_v{CACHE_VERSION}.parquet"
 
 
+def write_cache(frame: pd.DataFrame, path: Path) -> None:
+    """
+    Write a parquet cache entry atomically.
+
+    An interrupted write or two notebook sessions computing the same entry never leave
+    a partial file at ``path``.
+
+    Parameters
+    ----------
+    frame
+        The extracted metrics to cache.
+    path
+        The final cache path; missing parent folders are created.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp_dir:
+        tmp_path = Path(tmp_dir) / path.name
+        frame.to_parquet(tmp_path)
+        os.replace(tmp_path, path)
+
+
 def load_all_metrics(
     root: Path, sector_map: dict[str, str], force_recompute: bool = False
 ) -> pd.DataFrame:
@@ -494,7 +533,7 @@ def load_all_metrics(
     root
         The campaign folder to scan, e.g. ``results/biomass-sensitivities``.
     sector_map
-        Passed through to :func:`extract_metrics`.
+        Passed through to :func:`add_sectors`.
     force_recompute
         Ignore existing cache entries and recompute everything from the source
         networks.
@@ -525,11 +564,10 @@ def load_all_metrics(
         else:
             nc = read_networks([network_path])
             n = nc[year]
-            frame = extract_metrics(n, sector_map)
-            entry_cache_path.parent.mkdir(parents=True, exist_ok=True)
-            frame.to_parquet(entry_cache_path)
+            frame = extract_metrics(n)
+            write_cache(frame, entry_cache_path)
 
-        frame = frame.copy()
+        frame = add_sectors(frame, sector_map)
         frame["scenario"] = scenario
         frame["factor"] = factor
         frame["year"] = year

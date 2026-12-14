@@ -72,6 +72,10 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(bsh, mo):
     _campaigns = bsh.discover_campaigns()
+    mo.stop(
+        not _campaigns,
+        mo.md(f"No biomass campaigns found in `{bsh.RESULTS_ROOT}`. Run one first."),
+    )
     campaign_selector = mo.ui.dropdown(
         options=_campaigns,
         value="biomass-sensitivities"

@@ -56,9 +56,14 @@ biomass:
     2045: 1
     2050: 1
 
-# The Austrian EAG targets are disabled: with them, the model could not react
-# freely to the biomass availability.
 mods:
+  # Off by default in config/config.cross-sec.yaml, which also lists the scaled
+  # carriers; the scenarios set the factors.
+  cross_sec:
+    biomass_potential_scaling:
+      enable: true
+  # The Austrian EAG targets are disabled: with them, the model could not react
+  # freely to the biomass availability.
   net_zero_electricity:
     enable: false
 

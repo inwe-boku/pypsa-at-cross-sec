@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 from mods.cross_sec.biomass import (
+    BIOLIQUIDS_EMISSIONS_COLUMN,
     POTENTIAL_CARRIERS,
     resolve_factors,
     scale_biomass_potentials,
@@ -173,6 +174,33 @@ def test_sustainable_only_selection_does_not_warn(potentials, caplog):
         )
 
     assert "must-run" not in caplog.text
+
+
+class TestUpstreamEmissions:
+    """Bioliquids must not be scaled apart from their upstream emissions."""
+
+    @pytest.fixture
+    def with_emissions(self, potentials) -> pd.DataFrame:
+        return potentials.assign(**{BIOLIQUIDS_EMISSIONS_COLUMN: [0.1, 0.2, 0.3, 0.4]})
+
+    def test_scaling_bioliquids_raises(self, with_emissions):
+        with pytest.raises(ValueError, match="upstream emissions"):
+            scale_biomass_potentials(with_emissions, params(factors={"default": 2.0}))
+
+    def test_neutral_factors_pass_through(self, with_emissions):
+        result = scale_biomass_potentials(with_emissions, params())
+
+        assert result.compare(with_emissions).empty
+
+    def test_other_carriers_are_scaled(self, with_emissions):
+        result = scale_biomass_potentials(
+            with_emissions,
+            params(carriers=["solid biomass"], factors={"default": 2.0}),
+        )
+
+        assert result.loc["AT111", "solid biomass"] == 1000.0
+        emissions = result[BIOLIQUIDS_EMISSIONS_COLUMN]
+        assert emissions.compare(with_emissions[BIOLIQUIDS_EMISSIONS_COLUMN]).empty
 
 
 class TestResolveFactors:
