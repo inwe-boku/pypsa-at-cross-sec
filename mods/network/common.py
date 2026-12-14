@@ -383,6 +383,12 @@ def clip_negative_loads_for_edge_cases(n: pypsa.Network, snakemake: Snakemake) -
     # negative Loads are not known up front: clip wherever they occur
     if is_segmented:
         _clip_all_electricity()
+    # --- START: Block Maintained by Cross-Sec ---
+    # Averaging without a calibrated list of locations below, e.g. the 6h of the
+    # biomass sensitivities, raises on leftover negative Loads: clip them all
+    if not is_segmented and resolution not in (3, 24, 120, 365):
+        _clip_all_electricity()
+    # --- END: Block Maintained by Cross-Sec ---
 
     # Edge case: electricity for heat is larger than base load in AT126
     if resolution == 365 and clustering.startswith("AT35"):

@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2023-2026 Austrian Gas Grid Management AG
+#
+# SPDX-License-Identifier: MIT
+# For license information, see the LICENSE.txt file in the project root.
+
+# Biomass availability sensitivity, Austria only.
+# One run per biomass availability factor (0.6 to 3.0), applied to
+# Austria only; all other countries keep their potentials. Overlays the minimal model, so pass both files:
+#
+#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.biomass-at-sensitivities.yaml
+
+run:
+  prefix: biomass-at-sensitivities
+  name:
+  - BIO_AT_060
+  - BIO_AT_070
+  - BIO_AT_080
+  - BIO_AT_090
+  - BIO_AT_100
+  - BIO_AT_125
+  - BIO_AT_150
+  - BIO_AT_175
+  - BIO_AT_200
+  - BIO_AT_225
+  - BIO_AT_250
+  - BIO_AT_275
+  - BIO_AT_300
+  scenarios:
+    enable: true
+    file: config/scenarios.biomass-at-sensitivities.yaml
+
+clustering:
+  temporal:
+    averaging: 6h
+
+# No forced biomass combustion in the sensitivity runs. Upstream splits the
+# biomass supply into a sustainable part (ENSPRESO, phased in) and an
+# unsustainable part (today's Eurostat consumption, phased out), which is
+# must-run. Without the unsustainable part, the factor scales a genuine
+# availability ceiling in every planning horizon.
+biomass:
+  share_unsustainable_use_retained:
+    2020: 0
+    2025: 0
+    2030: 0
+    2035: 0
+    2040: 0
+    2045: 0
+    2050: 0
+  share_sustainable_potential_available:
+    2020: 1
+    2025: 1
+    2030: 1
+    2035: 1
+    2040: 1
+    2045: 1
+    2050: 1
+
+mods:
+  # Off by default in config/config.cross-sec.yaml, which also lists the scaled
+  # carriers; the scenarios set the factors.
+  cross_sec:
+    biomass_potential_scaling:
+      enable: true
+  # The Austrian EAG targets are disabled: with them, the model could not react
+  # freely to the biomass availability.
+  net_zero_electricity:
+    enable: false
+
+solving:
+  mem_mb: 150000 # backed by benchmarks from biomass runs
+  runtime: 4h
+  constraints:
+    limits_capacity_min:
+      Link:
+        H2 Electrolysis:
+          AT:
+            2030: 0
+            2040: 0
+            2050: 0
+    limits_volume_min:
+      solar:
+        AT:
+          2030: 0
+      wind:
+        AT:
+          2030: 0
+      hydro:
+        AT:
+          2030: 0
+      biomass:
+        AT:
+          2030: 0

@@ -33,6 +33,10 @@ FORK_OWNED = (
     "test/test_cross_sec/",
     "docs-cross-sec/",
     "config/config.cross-sec.yaml",
+    "config/config.biomass-sensitivities.yaml",
+    "config/scenarios.biomass-sensitivities.yaml",
+    "config/config.biomass-at-sensitivities.yaml",
+    "config/scenarios.biomass-at-sensitivities.yaml",
     "evals/sensitivities/",
     "test/test_sensitivities/",
     "docs-sensitivities/",
@@ -47,6 +51,8 @@ FORK_OWNED = (
 HOOKED = (
     "Snakefile",
     "pixi.toml",
+    "mods/network/common.py",
+    ".gitignore",
     "CLAUDE.md",
     ".github/pull_request_template.md",
 )

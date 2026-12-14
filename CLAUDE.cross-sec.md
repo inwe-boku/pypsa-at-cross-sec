@@ -17,6 +17,7 @@ Every path is either **fork-owned** (edit freely; PyPSA-AT never touches it) or
 | `evals/cross_sec/` | evaluation helpers and notebooks |
 | `config/config.cross-sec.yaml` | defaults of the fork, loaded after the PyPSA-AT config |
 | `evals/sensitivities/` | solving times of finished runs (`solve_benchmarks.py`) |
+| `config/config.biomass-sensitivities.yaml`, `config/config.biomass-at-sensitivities.yaml` and their `scenarios.*` files | biomass availability campaigns (`--configfile` overlay on `config/config.sensitivities.yaml`) |
 | `config/config.sensitivities.yaml` | minimal model for sensitivity runs (`--configfile` overlay) |
 | `test/test_sensitivities/`, `docs-sensitivities/` | tests and docs of the sensitivity tools |
 | `test/test_cross_sec/` | all tests of the fork, mirroring the packages above |
@@ -48,8 +49,10 @@ Use the comment syntax of the file (`#` in Python, YAML, TOML and Snakemake,
 
 | File | Hook |
 |---|---|
-| `Snakefile` | `purge`, which deletes `results/`, is disabled |
+| `Snakefile` | `configfile:` for `config/config.cross-sec.yaml`; includes the rules of the fork after the PyPSA-AT rules; `purge`, which deletes `results/`, is disabled |
 | `pixi.toml` | `solve-benchmarks` and `workflow-sensitivities` tasks; `pixi run reset` keeps `results/` |
+| `mods/network/common.py` | clips negative electricity loads for averaging without calibrated locations (6h in the biomass sensitivities); could go to PyPSA-AT |
+| `.gitignore` | local helper scripts of sensitivity runs |
 | `CLAUDE.md` | imports this file |
 | `.github/pull_request_template.md` | changelog and docs item for changes of the fork |
 

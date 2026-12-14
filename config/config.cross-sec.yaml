@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Austrian Gas Grid Management AG
+#
+# SPDX-License-Identifier: MIT
+# For license information, see the LICENSE.txt file in the project root.
+
+# Cross-Sec defaults, loaded by the Snakefile on every run, after the PyPSA-AT
+# configuration. Campaign configs are passed with --configfile and override them.
+
+mods:
+  cross_sec:
+    # Scale regional biomass potentials to probe the sensitivity of the system to
+    # biomass availability. Applied to biomass_potentials_{horizon}.csv after
+    # build_biomass_potentials; a factor of 1.0 reproduces the unscaled
+    # ENSPRESO/Eurostat potentials. Off by default; the campaign configs
+    # (config/config.biomass-*sensitivities.yaml) switch it on. See
+    # docs-cross-sec/explanations/biomass-potentials.md.
+    biomass_potential_scaling:
+      enable: false
+      carriers:                        # columns of biomass_potentials_{horizon}.csv to scale
+      - solid biomass                  # upper bound (e_sum_min 0)
+      - biogas                         # upper bound (e_sum_min 0)
+      # municipal solid waste is deliberately excluded: it is mixed waste (partly
+      # non-biogenic) incinerated as waste-to-energy, not a biomass feedstock whose
+      # availability this sensitivity is meant to probe.
+      - unsustainable solid biomass    # must-run (e_sum_min == e_sum_max)
+      - unsustainable biogas           # must-run (e_sum_min == e_sum_max)
+      - unsustainable bioliquids       # must-run (e_sum_min == e_sum_max)
+      factors:                         # country code -> multiplier
+        default: 1.0                   # applied to every country without its own entry
