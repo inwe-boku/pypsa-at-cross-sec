@@ -20,6 +20,10 @@ powerplantmatching = "0d"
 [tasks]
 
 reset = """bash -c '
+    # --- START: Block Maintained by Cross-Sec ---
+    # Disabled: results are kept and curated manually.
+    echo "pixi run reset is disabled: results are curated manually."; exit 1
+    # --- END: Block Maintained by Cross-Sec ---
     read -p "Do you really wanna continue? This will remove all contents of \
 logs, resources, benchmarks, results, and .snakemake directories except \
 .gitkeep files (config/config.yaml will not be deleted) (y/n): " ans && \

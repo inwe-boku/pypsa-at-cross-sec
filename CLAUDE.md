@@ -196,8 +196,8 @@ pixi run update-dags                   # regenerate all_at-{rule,file}graph.png 
 # Regenerate config defaults + JSON schema after touching scripts/lib/validation
 pixi run generate-config
 
-# Wipe logs/, resources/, benchmarks/, results/, .snakemake/ (interactive confirm)
-pixi run reset
+# `pixi run reset` and `snakemake purge` are disabled: results are kept and
+# curated manually. Never delete anything in results/
 
 # Docs
 pixi run -e doc mkdocs build --strict
