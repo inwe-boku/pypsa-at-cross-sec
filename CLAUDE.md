@@ -196,8 +196,8 @@ pixi run update-dags                   # regenerate all_at-{rule,file}graph.png 
 # Regenerate config defaults + JSON schema after touching scripts/lib/validation
 pixi run generate-config
 
-# `pixi run reset` and `snakemake purge` are disabled: results are kept and
-# curated manually. Never delete anything in results/
+# Wipe logs/, resources/, benchmarks/, results/, .snakemake/ (interactive confirm)
+pixi run reset
 
 # Docs
 pixi run -e doc mkdocs build --strict
@@ -339,3 +339,8 @@ To add or bump a dataset: add a row to `data/versions.csv` (both `primary` and
   orchestrator is invisible to `scripts/` until it is added to `__all__` there
 - Scripts under `scripts/pypsa-at/` live in a hyphenated directory (not a valid Python
   package name); `pytest.ini`'s `pythonpath` is what makes them importable in tests
+
+<!-- --- START: Block Maintained by Cross-Sec --- -->
+<!-- rules of the Cross-Sec fork; they win for work in this repository -->
+@CLAUDE.cross-sec.md
+<!-- --- END: Block Maintained by Cross-Sec --- -->

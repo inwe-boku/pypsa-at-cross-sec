@@ -510,7 +510,7 @@ def main(
 
     if dry_run:
         logger.info(f"Would append {len(df)} rows to {output}:")
-        print(df.to_string(index=False))
+        print(df.to_string(index=False))  # noqa: T201
         return
 
     append_csv(df, output)

@@ -21,15 +21,14 @@ powerplantmatching = "0d"
 
 reset = """bash -c '
     # --- START: Block Maintained by Cross-Sec ---
-    # Disabled: results are kept and curated manually.
-    echo "pixi run reset is disabled: results are curated manually."; exit 1
-    # --- END: Block Maintained by Cross-Sec ---
+    # results/ is kept: results are curated manually.
     read -p "Do you really wanna continue? This will remove all contents of \
-logs, resources, benchmarks, results, and .snakemake directories except \
+logs, resources, benchmarks, and .snakemake directories (results are kept) except \
 .gitkeep files (config/config.yaml will not be deleted) (y/n): " ans && \
     case $ans in \
         [Yy]*) \
-            for dir in ./logs ./resources ./benchmarks ./results ./.snakemake; do \
+            for dir in ./logs ./resources ./benchmarks ./.snakemake; do
+                # --- END: Block Maintained by Cross-Sec ---
                 find "$dir" -mindepth 1 ! -name ".gitkeep" -delete 2>/dev/null || true; \
             done; \
             echo "Reset completed.";; \
@@ -57,11 +56,14 @@ update-dags = """
 
 evals = "PYTHONPATH='./' python evals/cli.py run-eval"
 
-solve-benchmarks = "PYTHONPATH='./' python evals/solve_benchmarks.py"
-
 workflow = "snakemake all_at -call"
 
+# --- START: Block Maintained by Cross-Sec ---
+# tools for sensitivity analyses
+solve-benchmarks = "PYTHONPATH='./' python evals/sensitivities/solve_benchmarks.py"
+
 workflow-sensitivities = "snakemake all_at -call --configfile=config/config.sensitivities.yaml"
+# --- END: Block Maintained by Cross-Sec ---
 
 sync-locks = """
     echo "Skipping task because PyPSA-AT does not support conda."

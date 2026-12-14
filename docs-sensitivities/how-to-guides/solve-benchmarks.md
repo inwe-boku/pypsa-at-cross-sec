@@ -1,7 +1,7 @@
 # How-To: Track Solving Times
 
 Estimating how long a run will occupy the SLURM cluster is guesswork without a record of past
-runs. [`evals.solve_benchmarks`][evals.solve_benchmarks] builds a record of the resources, past runs took from the SLURM cluster: it reads the benchmark files Snakemake writes for every solve job, adds the resolution and solver settings of
+runs. [`evals/sensitivities/solve_benchmarks.py`](../../evals/sensitivities/solve_benchmarks.py) builds a record of the resources, past runs took from the SLURM cluster: it reads the benchmark files Snakemake writes for every solve job, adds the resolution and solver settings of
 the run, and appends one row per solve job to a CSV file that grows over time.
 
 ---
@@ -31,10 +31,12 @@ the pypsa-at - folder.
 Rows already in the file are skipped, so the command can be run after every finished run without
 producing duplicates, and an existing file is never rewritten — new rows go to the bottom.
 
-!!! note "Only solve rules"
-    Benchmarks of build rules are ignored. A file is collected when it sits in
-    `<run>/benchmarks/<rule>/` and its rule name starts with `solve`, which covers
-    `solve_network`, `solve_sector_network` and `solve_operations_network`.
+> [!NOTE]
+> **Only solve rules**
+>
+> Benchmarks of build rules are ignored. A file is collected when it sits in
+> `<run>/benchmarks/<rule>/` and its rule name starts with `solve`, which covers
+> `solve_network`, `solve_sector_network` and `solve_operations_network`.
 
 ## What ends up in the CSV file
 
