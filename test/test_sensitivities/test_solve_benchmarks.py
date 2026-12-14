@@ -10,7 +10,7 @@ from datetime import datetime
 import pandas as pd
 import pytest
 
-from evals.solve_benchmarks import (
+from evals.sensitivities.solve_benchmarks import (
     COLUMNS,
     append_csv,
     build_record,
