@@ -11,13 +11,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Minimal model for sensitivity analyses (`config/config.sensitivities.yaml`, `pixi run workflow-sensitivities`): Austria at NUTS2 (AT10) and Gurobi; one planning horizon solves in about one minute
 - `pixi run solve-benchmarks` collects the solving times of finished runs into a CSV history
 - Scenarios can use different custom clusterings (`mods.modify_nuts3_shapes`, `clustering.administrative`) in one workflow: the KLIEN-weighted onwind profiles apply per run when Austria is clustered at NUTS2, and the clustering config reaches the scripts as rule params
-- CO2 pipelines carry dense-phase CO2 (`sector.co2_network_liquefaction: true`): compression costs and electricity (0.1051 MWh/t) are counted. The cost entry `CO2 dense phase compression` comes from technology-data v0.15.0 (AIT CO2Netz study), converted to EUR2020 in `data/custom_costs.csv` until technology-data is bumped
+- CO2 pipelines carry dense-phase CO2 (`sector.co2_network_liquefaction: true`): compression costs and electricity (0.1051 MWh/t) are counted. The cost entry `CO2 dense phase compression` comes from technology-data v0.15.0 (AIT CO2Netz study), converted to EUR2020 in `data/pypsa-at/custom_costs.csv` until technology-data is bumped
 - `patch_powerplants_set_at` rule restoring `Set="PP"` on the large German lignite condensing units
 
 ### Fixed
+- `retrieve_co2_prices` writes `date` as the first CSV column, so `build_co2_prices` no longer fails with `KeyError: 'price'` after the Instrat API reordered its fields
 - Retrofitted H2 pipelines no longer double-count Austrian gas pipeline capacity: from 2030 up to the threshold year, gas plus retrofitted H2 capacity per corridor stays at the AGGM target ([#294](https://github.com/AGGM-AG/pypsa-at-planning/issues/294))
 
 ### Changed
+- Merged PyPSA-Eur v2026.11.1, now the primary upstream; retained PyPSA-DE features moved to `rules/pypsa-de` and `scripts/pypsa-de`
 - Merged the restructured PyPSA-DE/PyPSA-Eur workflow: one `compose_network` rule replaces `prepare_sector_network`, `add_existing_baseyear`, `add_brownfield` and `modify_prenetwork`; the `clusters`, `opts`, `sector_opts`, `ll` and `planning_horizons` wildcards are gone (only `{horizon}`), and solved networks are `networks/solved_{horizon}.nc`. AT modifications run last in `compose_network`, after the PyPSA-DE modifications. PyPSA-AT does not support perfect foresight
 - `run.shared_resources.policy` is `false`: all resources are built per run
 - `electricity.transmission_limit` is `vopt`; fixed `v1.xx` limits are infeasible from the second myopic horizon on after the merge

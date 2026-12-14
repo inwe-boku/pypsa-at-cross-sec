@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 """
-Build CO2 price time series.
+Build an hourly time series of EU ETS carbon allowance prices.
+
+Historical EU ETS prices are smoothed with a centred rolling mean over the
+configured window, resampled to hourly resolution and forward-filled. The
+series provides a time-varying CO2 price for emitting generators when dynamic
+emission prices are enabled.
 """
 
 import logging
@@ -24,13 +29,9 @@ if __name__ == "__main__":
     configure_logging(snakemake)
     set_scenario_config(snakemake)
 
-    # --- START: Block Maintained by PyPSA-AT ---
-    # The Instrat API (unversioned) now returns `price` as the first column, so
-    # `index_col=0` turned the prices into the index. Select the columns by name.
-    df = pd.read_csv(snakemake.input["csv"], parse_dates=["date"], index_col="date")[
+    df = pd.read_csv(snakemake.input["csv"], parse_dates=True, index_col="date")[
         "price"
     ]
-    # --- END: Block Maintained by PyPSA-AT ---
 
     rolling_window = snakemake.params["rolling_window"]
 

@@ -11,17 +11,6 @@ costs, capacity trajectories).
 """
 
 
-use rule process_cost_data as process_cost_data_at with:
-    input:
-        **{
-            **rules.process_cost_data.input,
-            "custom_costs": resources("custom_cost_at.csv"),
-        },
-
-
-ruleorder: process_cost_data_at > process_cost_data
-
-
 # powerplantmatching 0.8.x tags the large German lignite condensing units
 # Set="CHP", which the inherited PyPSA-DE powerplants_filter then drops. See
 # scripts/pypsa-at/patch_powerplants_set_at.py for the full rationale.
@@ -85,25 +74,19 @@ use rule determine_availability_matrix as determine_availability_matrix_onwind_n
             "regions": resources("onshore_regions_nuts3.geojson"),
         },
     output:
-        nc=resources("availability_matrix_nuts3_{technology}.nc"),
+        nc=resources("nuts3/availability_matrix_{technology}.nc"),
         plot=branch(
             config["atlite"]["plot_availability_matrix"],
-            then=resources("availability_matrix_nuts3_{technology}.png"),
+            then=resources("nuts3/availability_matrix_{technology}.png"),
         ),
     log:
-        logs("determine_availability_matrix_nuts3_{technology}.log"),
+        logs("nuts3/determine_availability_matrix_{technology}.log"),
     benchmark:
-        benchmarks("determine_availability_matrix_nuts3_{technology}")
+        benchmarks("nuts3/determine_availability_matrix_{technology}")
     wildcard_constraints:
         technology="onwind",
     message:
         "Determining availability matrix for {wildcards.technology} technology for nuts3"
-
-
-# Without the {clusters} wildcard, upstream's availability_matrix_{technology}
-# and profile_{technology} patterns also match the NUTS3 files
-# (technology=nuts3_onwind). The AT rules must win for these files.
-ruleorder: determine_availability_matrix_onwind_nuts3 > determine_availability_matrix
 
 
 use rule build_renewable_profiles as build_renewable_profiles_onwind_nuts3 with:
@@ -111,7 +94,7 @@ use rule build_renewable_profiles as build_renewable_profiles_onwind_nuts3 with:
         **{
             **rules.build_renewable_profiles.input,
             "availability_matrix": resources(
-                "availability_matrix_nuts3_{technology}.nc"
+                "nuts3/availability_matrix_{technology}.nc"
             ),
             "distance_regions": resources("onshore_regions_nuts3.geojson"),
             "resource_regions": resources(
@@ -121,20 +104,17 @@ use rule build_renewable_profiles as build_renewable_profiles_onwind_nuts3 with:
     output:
         **{
             **rules.build_renewable_profiles.output,
-            "profile": resources("profile_nuts3_{technology}.nc"),
-            "class_regions": resources("regions_by_class_nuts3_{technology}.geojson"),
+            "profile": resources("nuts3/profile_{technology}.nc"),
+            "class_regions": resources("nuts3/regions_by_class_{technology}.geojson"),
         },
     log:
-        logs("build_renewable_profile_nuts3_{technology}.log"),
+        logs("nuts3/build_renewable_profile_{technology}.log"),
     benchmark:
-        benchmarks("build_renewable_profile_nuts3_{technology}")
+        benchmarks("nuts3/build_renewable_profile_{technology}")
     wildcard_constraints:
         technology="onwind",
     message:
         "Building NUTS3 renewable profiles for onwind technology"
-
-
-ruleorder: build_renewable_profiles_onwind_nuts3 > build_renewable_profiles
 
 
 def use_klien_onwind(w):
@@ -175,7 +155,7 @@ rule build_renewable_profiles_onwind_klien:
     input:
         profile_raw=resources("profile_{technology}-raw.nc"),
         profile_nuts3=branch(
-            use_klien_onwind, resources("profile_nuts3_{technology}.nc"), []
+            use_klien_onwind, resources("nuts3/profile_{technology}.nc"), []
         ),
         klien_wind=branch(
             use_klien_onwind, f"{KLIEN_POTENTIALS['folder']}/nuts3_wind.csv", []
@@ -518,7 +498,6 @@ rule build_electricity_base_load_at:
         mem_mb=2000,
     params:
         planning_horizons=config_provider("planning_horizons"),
-        source_years=config_provider("demand", "source_years"),
         distribution_key=config_provider(
             "mods", "electricity_base_load", "distribution_key"
         ),
@@ -527,28 +506,6 @@ rule build_electricity_base_load_at:
         "Building the Austrian base electricity load table from NEA and regional keys"
     script:
         scripts("pypsa-at/build_electricity_base_load_at.py")
-
-
-rule build_custom_cost_at:
-    input:
-        custom_cost_files=branch(
-            config_provider("costs", "use_list"),
-            config_provider("costs", "custom_cost_fn_list"),
-            lambda w: [config_provider("costs", "custom_cost_fn")(w)],
-        ),
-    output:
-        custom_cost_fn=resources("custom_cost_at.csv"),
-    log:
-        logs("build_custom_cost_at.log"),
-    benchmark:
-        benchmarks("build_custom_cost_at")
-    threads: 1
-    resources:
-        mem_mb=4000,
-    params:
-        costs=config_provider("costs"),
-    script:
-        scripts("pypsa-at/build_custom_cost_at.py")
 
 
 rule build_tyndp_trajectories:

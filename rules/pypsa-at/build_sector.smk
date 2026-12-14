@@ -27,9 +27,6 @@ rule build_industrial_demand_overrides_at:
         target_years=config_provider(
             "industry", "annual_demand_overrides", "target_years"
         ),
-        source_years=config_provider(
-            "industry", "annual_demand_overrides", "source_years"
-        ),
         source_category=config_provider(
             "industry", "annual_demand_overrides", "source_category"
         ),
@@ -120,6 +117,45 @@ use rule cluster_gas_network as cluster_gas_network_at with:
 ruleorder: modify_brownfield_gas_network_AT > cluster_gas_network  # AT wins for the final .csv
 
 
+# --- Wasserstoff-Kernnetz (PyPSA-DE) -------------------------------------------
+
+
+# build_wasserstoff_kernnetz: require the GADM input only when it is read. The
+# script reads GADM boundaries only to geocode the pipeline locations again
+# (wasserstoff_kernnetz.reload_locations: true); by default it reads the
+# shipped locations CSV instead. The upstream input made every run check the
+# geodata.ucdavis.edu URL, which often fails and stops the workflow.
+# `with: input:` replaces the whole input block, so the other inputs are
+# repeated here and must follow rules/pypsa-de/modifications.smk.
+use rule build_wasserstoff_kernnetz as build_wasserstoff_kernnetz_at with:
+    input:
+        wasserstoff_kernnetz_1=storage(
+            "https://fnb-gas.de/wp-content/uploads/2024/07/2024_07_22_Anlage2_Leitungsmeldungen_weiterer_potenzieller_Wasserstoffnetzbetreiber.xlsx",
+            keep_local=True,
+        ),
+        wasserstoff_kernnetz_2=storage(
+            "https://fnb-gas.de/wp-content/uploads/2024/07/2024_07_22_Anlage3_FNB_Massnahmenliste_Neubau.xlsx",
+            keep_local=True,
+        ),
+        wasserstoff_kernnetz_3=storage(
+            "https://fnb-gas.de/wp-content/uploads/2024/07/2024_07_22_Anlage4_FNB_Massnahmenliste_Umstellung.xlsx",
+            keep_local=True,
+        ),
+        gadm=branch(
+            config_provider("wasserstoff_kernnetz", "reload_locations"),
+            then=storage(
+                "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_DEU_1.json.zip",
+                keep_local=True,
+            ),
+        ),
+        locations="data/pypsa-de/wasserstoff_kernnetz/locations_wasserstoff_kernnetz.csv",
+        onshore_regions=resources("onshore_regions_base.geojson"),
+        regions_offshore=resources("offshore_regions_base.geojson"),
+
+
+ruleorder: build_wasserstoff_kernnetz_at > build_wasserstoff_kernnetz
+
+
 # --- AT heat, energy balance and transport datasets ---------------------------
 
 
@@ -180,7 +216,6 @@ rule recalibrate_heat_demand_at:
     resources:
         mem_mb=2000,
     params:
-        source_years=config_provider("demand", "source_years"),
         planning_horizons=config_provider("planning_horizons"),
         cluster_heat_buses=config_provider("sector", "cluster_heat_buses"),
         modify_nuts3_shapes=config_provider("mods", "modify_nuts3_shapes"),
@@ -276,11 +311,31 @@ if KFZ_BESTAND_AT["source"] in ["primary", "archive"]:
             scripts("pypsa-at/build_kfz_bestand_at.py")
 
 
+rule build_transport_pop_layout_at:
+    input:
+        clustered_pop_layout=resources("pop_layout.csv"),
+        transport_data_raw=resources("transport_data_raw_at.csv"),
+    output:
+        pop_layout=resources("pop_layout_transport_at.csv"),
+    log:
+        logs("build_transport_pop_layout_at.log"),
+    threads: 1
+    resources:
+        mem_mb=1000,
+    message:
+        "Mapping nodes with regional car stock data to their own rows"
+    script:
+        scripts("pypsa-at/build_transport_pop_layout_at.py")
+
+
 use rule build_transport_demand as build_transport_demand_at with:
     input:
         **{
             **rules.build_transport_demand.input,
             "transport_data_raw": resources("transport_data_raw_at.csv"),
+            "clustered_pop_layout": rules.build_transport_pop_layout_at.output[
+                "pop_layout"
+            ],
         },
     output:
         transport_demand=resources("transport_demand_at_unpatched.csv"),
@@ -310,7 +365,6 @@ rule patch_transport_demand_at:
         mem_mb=2000,
     params:
         planning_horizons=config_provider("planning_horizons"),
-        source_years=config_provider("demand", "source_years"),
         sector=config_provider("sector"),
     message:
         "Patching transport demand using Statistik Austria Nutzenergieanalyse"

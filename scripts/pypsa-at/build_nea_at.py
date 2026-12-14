@@ -6,13 +6,9 @@
 
 import logging
 import re
-import tempfile
 from pathlib import Path
 
 import pandas as pd
-from odf import teletype
-from odf.opendocument import load
-from odf.table import Table, TableCell
 from snakemake.script import Snakemake
 
 from mods.constants import NUTS2_CODES, TJ_PER_TWH
@@ -28,9 +24,9 @@ logger = logging.getLogger(__name__)
 REMOVE_COLUMNS = ["Nutzenergiekategorien insgesamt"]
 
 REMOVE_ROWS = [
-    "Sonstige ET",
+    "Sonstige Energieträger",
     "Energieträger insgesamt",
-    "Anteil der Nutzenergiekategorie in %",
+    "Anteil der Nutzenergiekategorie – in Prozent",
 ]
 
 SKIP_SECTORS = [
@@ -40,7 +36,8 @@ SKIP_SECTORS = [
     "Sonstige Wirtschaftsbereiche insgesamt",
 ]
 
-SKIP_SHEETS = ["Deckblatt"]
+# cover and contents sheets are skipped
+YEAR_SHEET = re.compile(r"NEA_(\d{4})")
 
 SECTOR_TO_CATEGORY = {
     "Eisen- und Stahlerzeugung": "Produzierender Bereich",
@@ -50,12 +47,12 @@ SECTOR_TO_CATEGORY = {
     "Fahrzeugbau": "Produzierender Bereich",
     "Maschinenbau": "Produzierender Bereich",
     "Bergbau": "Produzierender Bereich",
-    "Nahrungs- und Genußmittel, Tabak": "Produzierender Bereich",
+    "Nahrungs- und Genussmittel, Tabak": "Produzierender Bereich",
     "Papier und Druck": "Produzierender Bereich",
     "Holzverarbeitung": "Produzierender Bereich",
     "Bau": "Produzierender Bereich",
     "Textil und Leder": "Produzierender Bereich",
-    "Sonst. Produzierender Bereich": "Produzierender Bereich",
+    "Sonstiger Produzierender Bereich": "Produzierender Bereich",
     "Eisenbahn": "Transport",
     "Sonstiger Landverkehr": "Transport",
     "Transport in Rohrfernleitungen": "Transport",
@@ -112,47 +109,6 @@ def find_sector(table: pd.DataFrame, header_row: int) -> str:
     return clean_text(value.iloc[0])
 
 
-def clean_ods_errors(input_path: str | Path, output_path: str | Path) -> list[str]:
-    """
-    Clean an ODS file of #DIV/0! errors.
-
-    Parameters
-    ----------
-    input_path
-        Path to the source ODS file
-    output_path
-        Path to write the cleaned ODS file to
-
-    Returns
-    -------
-    :
-        List of all sheet names in the file
-    """
-    doc = load(input_path)
-
-    sheet_names = []
-    for table in doc.spreadsheet.getElementsByType(Table):
-        sheet_names.append(
-            table.attributes[
-                ("urn:oasis:names:tc:opendocument:xmlns:table:1.0", "name")
-            ]
-        )
-        for cell in table.getElementsByType(TableCell):
-            if cell.getAttribute("valuetype") == "error":
-                value = (
-                    cell.getAttribute("stringvalue")
-                    or teletype.extractText(cell)
-                    or "#ERROR"
-                )
-
-                cell.setAttribute("valuetype", "string")
-                cell.setAttribute("stringvalue", value)
-                cell.setAttribute("value", None)
-
-    doc.save(output_path)
-    return sheet_names
-
-
 def read_workbook(path: str | Path, bundesland: str) -> list[pd.DataFrame]:
     """
     Read and reshape one NEA workbook into stacked (long) blocks.
@@ -169,13 +125,12 @@ def read_workbook(path: str | Path, bundesland: str) -> list[pd.DataFrame]:
     :
         List of long-format DataFrames, one per sector and year
     """
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp_path = Path(tmpdir) / "nea_cleaned.ods"
-        sheet_names = clean_ods_errors(path, tmp_path)
-        sheet_names = [sn for sn in sheet_names if sn not in SKIP_SHEETS]
+    # calamine reads the ODS files about 100x faster than odfpy and returns
+    # error cells (#DIV/0!) as NaN, so they need no cleaning beforehand.
+    with pd.ExcelFile(path, engine="calamine") as workbook:
+        sheet_names = [sn for sn in workbook.sheet_names if YEAR_SHEET.fullmatch(sn)]
         sheets = pd.read_excel(
-            tmp_path,
-            engine="odf",
+            workbook,
             sheet_name=sheet_names,
             header=None,
             usecols="A:I",
@@ -183,7 +138,7 @@ def read_workbook(path: str | Path, bundesland: str) -> list[pd.DataFrame]:
 
     workbook_data = []
     for sheet_name, table in sheets.items():
-        year = int(sheet_name[4:])
+        year = int(YEAR_SHEET.fullmatch(sheet_name).group(1))
         table = table.apply(lambda column: column.map(clean_text))
 
         # Find header rows
