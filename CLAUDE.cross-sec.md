@@ -107,6 +107,5 @@ pixi run pytest test/test_cross_sec   # includes the fork guard
 Then add an entry to `CHANGELOG.cross-sec.md` naming the synced upstream commit, and open the PR.
 Generally useful changes go to PyPSA-AT as a PR and come back with the next sync.
 
-Workflows that need AGGM infrastructure (Push images, Release, Update locked envs,
-Validator Bot) and the Link Check are disabled in the GitHub settings of the fork. Their
-files stay identical to PyPSA-AT.
+Workflows that need AGGM infrastructure (e.g. Push images, Validator Bot) are disabled in
+the GitHub settings of the fork, not by editing the files, which stay identical to PyPSA-AT.
