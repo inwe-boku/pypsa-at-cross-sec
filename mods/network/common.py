@@ -353,9 +353,7 @@ def clip_negative_loads_for_edge_cases(n: pypsa.Network, snakemake: Snakemake) -
         if negatives.empty:
             return
         locations = sorted({name.split(" ")[0] for name in negatives})
-        logger.warning(
-            f"Clipping negative electricity Loads in segmented run at {locations}."
-        )
+        logger.warning(f"Clipping negative electricity Loads at {locations}.")
         p_set[negatives] = p_set[negatives].clip(lower=0)
 
     def _raise_on_negative_loads() -> None:
@@ -380,8 +378,9 @@ def clip_negative_loads_for_edge_cases(n: pypsa.Network, snakemake: Snakemake) -
         return  # skip any other clipping
 
     # Segment boundaries follow the input data, so the locations with
-    # negative Loads are not known up front: clip wherever they occur
-    if is_segmented:
+    # negative Loads are not known up front: clip wherever they occur. The same
+    # holds for averaging without a calibrated list of locations below, e.g. 6h
+    if is_segmented or resolution not in (3, 24, 120, 365):
         _clip_all_electricity()
 
     # Edge case: electricity for heat is larger than base load in AT126

@@ -113,6 +113,10 @@ fnb-gas.de
 raw.githubusercontent.com
 cutouts
 
+# sensitivity runs: local helper scripts
+telegram_bot.py
+run_job_nora.sh
+
 # PyPSA-AT specific
 !/data/pypsa-at/
 .marimo/*

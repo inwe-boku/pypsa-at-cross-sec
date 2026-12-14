@@ -370,3 +370,44 @@ rule patch_transport_demand_at:
         "Patching transport demand using Statistik Austria Nutzenergieanalyse"
     script:
         scripts("pypsa-at/patch_transport_demand_at.py")
+
+
+# --- Biomass potentials ---------------------------------------------------------
+
+
+# build_biomass_potentials: redirect the regional potentials to a "_raw" file so
+# scale_biomass_potentials_at can apply the configured biomass availability factors.
+# The potentials CSV is the single source of truth for biomass availability, so
+# scaling it here keeps the generator p_nom/e_sum_min/e_sum_max consistent.
+use rule build_biomass_potentials as build_biomass_potentials_at with:
+    output:
+        **{
+            **rules.build_biomass_potentials.output,
+            "biomass_potentials": resources("biomass_potentials_{horizon}_raw.csv"),
+        },
+
+
+ruleorder: build_biomass_potentials_at > build_biomass_potentials  # AT wins for the raw potentials
+
+
+rule scale_biomass_potentials_at:
+    input:
+        biomass_potentials_raw=resources("biomass_potentials_{horizon}_raw.csv"),
+    output:
+        biomass_potentials=resources("biomass_potentials_{horizon}.csv"),
+    log:
+        logs("scale_biomass_potentials_at_{horizon}.log"),
+    benchmark:
+        benchmarks("scale_biomass_potentials_at_{horizon}")
+    threads: 1
+    resources:
+        mem_mb=1000,
+    params:
+        biomass_potential_scaling=config_provider("mods", "biomass_potential_scaling"),
+    message:
+        "Scaling biomass potentials for {wildcards.horizon} planning horizon"
+    script:
+        scripts("pypsa-at/scale_biomass_potentials_at.py")
+
+
+ruleorder: scale_biomass_potentials_at > build_biomass_potentials  # AT wins for the final .csv

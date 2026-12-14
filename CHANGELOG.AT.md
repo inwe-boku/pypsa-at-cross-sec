@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Planned]
 
 ### Added
+- Biomass availability scaling (`mods.biomass_potential_scaling`) with the sensitivity campaigns `config/config.sensitivities-biomass.yaml` (all countries) and `config/config.sensitivities-biomass-at.yaml` (Austria only), and an evaluation notebook in `evals/biomass_sensitivity/`
 - Minimal model for sensitivity analyses (`config/config.sensitivities.yaml`, `pixi run workflow-sensitivities`): Austria at NUTS2 (AT10) and Gurobi; one planning horizon solves in about one minute
 - `pixi run solve-benchmarks` collects the solving times of finished runs into a CSV history
 - Scenarios can use different custom clusterings (`mods.modify_nuts3_shapes`, `clustering.administrative`) in one workflow: the KLIEN-weighted onwind profiles apply per run when Austria is clustered at NUTS2, and the clustering config reaches the scripts as rule params

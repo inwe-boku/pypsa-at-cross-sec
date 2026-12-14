@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2023-2026 Austrian Gas Grid Management AG
+#
+# SPDX-License-Identifier: MIT
+# For license information, see the LICENSE.txt file in the project root.
+#
+# Biomass availability sensitivity campaign, restricted to Austria.
+#
+# Each scenario scales the biomass potential columns of
+# resources/{prefix}/{scenario}/biomass_potentials_{horizon}.csv
+# for Austrian regions only (factors.AT); every other modelled country keeps its
+# unscaled potential (factors.default: 1.0). Factors are 0.6, 0.7, 0.8 and 0.9 below the reference and 1.25 to 3.0 in
+# steps of 0.25 above it (13 runs);
+# BIO_AT_100 is the unscaled reference run. Mirrors
+# scenarios.biomass-sensitivities.yaml, which scales all modelled countries
+# instead of Austria alone.
+#
+# Run with:
+#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.sensitivities-biomass-at.yaml
+#
+# The carrier list and `enable` flag are inherited from config/config.at.yaml.
+#
+# The campaign config also overrides `biomass.share_unsustainable_use_retained`
+# (0 in every year) and `biomass.share_sustainable_potential_available` (1 in
+# every year), so no biomass generator is must-run and the factor below scales a
+# genuine availability ceiling in all four horizons. See the comment above the
+# `biomass:` block in the campaign config.
+#
+# Austria is not part of one of the closed biomass-transport islands that limit
+# the all-country campaign (see scenarios.biomass-sensitivities.yaml), so the
+# factors here are unconstrained from below by that mechanism.
+
+BIO_AT_060:
+  description: Austrian biomass availability at 60% of the reference (factor 0.6); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 0.6
+
+BIO_AT_070:
+  description: Austrian biomass availability at 70% of the reference (factor 0.7); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 0.7
+
+BIO_AT_080:
+  description: Austrian biomass availability at 80% of the reference (factor 0.8); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 0.8
+
+BIO_AT_090:
+  description: Austrian biomass availability at 90% of the reference (factor 0.9); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 0.9
+
+BIO_AT_100:
+  description: Reference run, unscaled Austrian biomass potential (factor 1.0)
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 1
+
+BIO_AT_125:
+  description: Austrian biomass availability at 125% of the reference (factor 1.25); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 1.25
+
+BIO_AT_150:
+  description: Austrian biomass availability at 150% of the reference (factor 1.5); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 1.5
+
+BIO_AT_175:
+  description: Austrian biomass availability at 175% of the reference (factor 1.75); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 1.75
+
+BIO_AT_200:
+  description: Austrian biomass availability at 200% of the reference (factor 2); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 2
+
+BIO_AT_225:
+  description: Austrian biomass availability at 225% of the reference (factor 2.25); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 2.25
+
+BIO_AT_250:
+  description: Austrian biomass availability at 250% of the reference (factor 2.5); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 2.5
+
+BIO_AT_275:
+  description: Austrian biomass availability at 275% of the reference (factor 2.75); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 2.75
+
+BIO_AT_300:
+  description: Austrian biomass availability at 300% of the reference (factor 3); all other countries unscaled
+  mods:
+    biomass_potential_scaling:
+      factors:
+        default: 1.0
+        AT: 3
