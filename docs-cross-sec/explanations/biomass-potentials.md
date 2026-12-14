@@ -1,7 +1,7 @@
 # Biomass Potentials and Availability Scaling
 
 PyPSA-AT derives its biomass supply from the JRC ENSPRESO dataset and Eurostat energy
-balances, exactly as PyPSA-Eur does. On top of that, PyPSA-AT can scale the resulting
+balances, exactly as PyPSA-Eur does. On top of that, this fork can scale the resulting
 regional potentials by a configurable factor, so that sensitivity campaigns can probe how
 the system reacts when more or less biomass is available.
 
@@ -56,19 +56,19 @@ Austrian municipal solid waste is zero in every horizon.
 
 ## Scaling the potentials
 
-The AT rule `scale_biomass_potentials_at` sits between `build_biomass_potentials` and
+The rule `scale_biomass_potentials` sits between `build_biomass_potentials` and
 `compose_network`:
 
 ```
-build_biomass_potentials_at  →  biomass_potentials_{horizon}_raw.csv
-scale_biomass_potentials_at  →  biomass_potentials_{horizon}.csv
+build_biomass_potentials_cross_sec  →  biomass_potentials_{horizon}_raw.csv
+scale_biomass_potentials  →  biomass_potentials_{horizon}.csv
 ```
 
 Scaling the table rather than the network keeps generator `p_nom`, `e_sum_min` and
 `e_sum_max` consistent across every planning horizon of the myopic loop without touching
-PyPSA component internals. The business logic lives in `mods/potentials/biomass.py`.
+PyPSA component internals. The business logic lives in `mods/cross_sec/biomass.py`.
 
-Configuration, under `mods:` in `config/config.at.yaml`:
+Configuration, under `mods.cross_sec` in `config/config.cross-sec.yaml`:
 
 ```yaml
   biomass_potential_scaling:
@@ -96,25 +96,27 @@ Configuration, under `mods:` in `config/config.at.yaml`:
   and is never scaled either way.
 - A factor of `1.0` everywhere, or `enable: false`, passes the table through unchanged.
 
-!!! warning "Scaling up must-run carriers"
-    Raising the factor above 1.0 while the must-run carriers are in the `carriers` list
-    increases *forced* biomass combustion in 2025 and 2030, not just availability. At
-    factor 4.0 the 2025 Austrian potential of 61 TWh/a becomes 245 TWh/a that the model
-    has to burn. The mod logs a warning whenever this combination is active. Restricting
-    `carriers` to `solid biomass` and `biogas` gives clean upper-bound semantics, at the
-    price of a weak signal in 2030 and none at all in 2025.
+> [!WARNING]
+> **Scaling up must-run carriers**
+>
+> Raising the factor above 1.0 while the must-run carriers are in the `carriers` list
+> increases *forced* biomass combustion in 2025 and 2030, not just availability. At
+> factor 4.0 the 2025 Austrian potential of 61 TWh/a becomes 245 TWh/a that the model
+> has to burn. The mod logs a warning whenever this combination is active. Restricting
+> `carriers` to `solid biomass` and `biogas` gives clean upper-bound semantics, at the
+> price of a weak signal in 2030 and none at all in 2025.
 
 ## Running a sensitivity campaign
 
-`config/config.sensitivities-biomass.yaml` together with
-`config/scenarios-sensitivities/scenarios.biomass-sensitivities.yaml` defines 13 runs
+`config/config.biomass-sensitivities.yaml` together with
+`config/scenarios.biomass-sensitivities.yaml` defines 13 runs
 from factor 0.6 to 3.0, with `BIO_100` as the unscaled reference.
-`config/config.sensitivities-biomass-at.yaml` does the same for Austria only. Both overlay
-the [minimal model for sensitivities](../../how-to-guides/sensitivity-model.md), so pass
+`config/config.biomass-at-sensitivities.yaml` does the same for Austria only. Both overlay
+the [minimal model for sensitivities](../../docs-sensitivities/how-to-guides/sensitivity-model.md), so pass
 both files:
 
 ```bash
-pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.sensitivities-biomass.yaml
+pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.biomass-sensitivities.yaml
 pixi run evals "results/biomass-sensitivities/BIO_100"
 ```
 
@@ -125,7 +127,7 @@ targets, so the factor scales a pure availability ceiling in every horizon.
 Compare the solved runs with the marimo notebook:
 
 ```bash
-pixi run marimo edit evals/biomass_sensitivity/biomass_sensitivity_analysis.py
+pixi run marimo edit evals/cross_sec/biomass_sensitivity/biomass_sensitivity_analysis.py
 ```
 
 Two interactions to keep in mind when interpreting the results:

@@ -45,6 +45,12 @@ if Path("config/config.yaml").exists() and yaml.safe_load(
 configfile: "config/config.de.yaml"
 configfile: "config/config.at.yaml"
 configfile: "config/plotting.at.yaml"
+# --- START: Block Maintained by Cross-Sec ---
+# Cross-Sec defaults, on top of the PyPSA-AT configuration
+configfile: "config/config.cross-sec.yaml"
+
+
+# --- END: Block Maintained by Cross-Sec ---
 
 
 # --- END: Block Maintained by PyPSA-AT ---
@@ -192,6 +198,12 @@ include: "rules/pypsa-at/build_sector.smk"  # PyPSA-AT sector build rules and ov
 include: "rules/pypsa-at/compose.smk"  # PyPSA-AT inputs and params for compose_network
 include: "rules/pypsa-at/solve.smk"  # PyPSA-AT specific solve rule extensions
 include: "rules/pypsa-at/collect.smk"  # PyPSA-AT specific collect rules
+# --- START: Block Maintained by Cross-Sec ---
+# Cross-Sec rules extend PyPSA-AT and are included after it.
+include: "rules/cross-sec/build_sector.smk"  # Cross-Sec sector build rules and overrides
+
+
+# --- END: Block Maintained by Cross-Sec ---
 
 
 # --- END: Block Maintained by PyPSA-AT ---
@@ -234,6 +246,11 @@ rule create_scenarios:
 rule purge:
     run:
         import builtins
+
+        # --- START: Block Maintained by Cross-Sec ---
+        # Disabled: results are kept and curated manually.
+        raise Exception("purge is disabled: results are curated manually.")
+        # --- END: Block Maintained by Cross-Sec ---
 
         do_purge = builtins.input(
             "Do you really want to delete all generated files?\n"

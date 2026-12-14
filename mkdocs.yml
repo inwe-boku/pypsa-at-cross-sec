@@ -12,8 +12,6 @@ nav:
   - how-to-guides/index.md
   - Working with Evaluations: how-to-guides/evals.md
   - Production Targets: how-to-guides/production-targets.md
-  - Tracking Solving Times: how-to-guides/solve-benchmarks.md
-  - Minimal Model for Sensitivities: how-to-guides/sensitivity-model.md
   - Anlagenregister: how-to-guides/anlagenregister.md
 - Tutorials:
   - tutorials/index.md
@@ -45,7 +43,6 @@ nav:
     - cli.py: reference/evals/cli.md
     - constants.py: reference/evals/constants.md
     - fileio.py: reference/evals/fileio.md
-    - solve_benchmarks.py: reference/evals/solve_benchmarks.md
     - stats.py: reference/evals/stats.md
     - utils.py: reference/evals/utils.md
     - Plots:
@@ -93,7 +90,6 @@ nav:
     - KLIEN Potentials: explanations/renewable-energy-potentials/klien-potentials.md
     - Photovoltaic Potentials: explanations/renewable-energy-potentials/pv-potentials.md
     - Wind Power Potentials: explanations/renewable-energy-potentials/wind-potentials.md
-    - Biomass Potentials: explanations/renewable-energy-potentials/biomass-potentials.md
   - Hydropower Capacities and Inflows: explanations/hydro-capacity-trajectories.md
   - Generic Capacity Trajectories: explanations/capacity-trajectories.md
   - Regulatory Requirements:

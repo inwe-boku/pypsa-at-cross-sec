@@ -7,7 +7,7 @@
 import pandas as pd
 from snakemake.script import Snakemake
 
-from mods import scale_biomass_potentials
+from mods.cross_sec import scale_biomass_potentials
 
 
 def main(snakemake: Snakemake) -> None:
@@ -36,7 +36,7 @@ if __name__ == "__main__":
 
     if "snakemake" not in globals():
         snakemake = mock_snakemake(
-            "scale_biomass_potentials_at",
+            "scale_biomass_potentials",
             horizon="2040",
             run="AT_KN2040",
         )

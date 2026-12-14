@@ -7,7 +7,7 @@
 # One run per biomass availability factor (0.6 to 3.0), applied to
 # all modelled countries. Overlays the minimal model, so pass both files:
 #
-#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.sensitivities-biomass.yaml
+#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.biomass-sensitivities.yaml
 
 run:
   prefix: biomass-sensitivities
@@ -27,7 +27,7 @@ run:
   - BIO_300
   scenarios:
     enable: true
-    file: config/scenarios-sensitivities/scenarios.biomass-sensitivities.yaml
+    file: config/scenarios.biomass-sensitivities.yaml
 
 clustering:
   temporal:

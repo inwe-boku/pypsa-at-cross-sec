@@ -2,14 +2,14 @@
 #
 # SPDX-License-Identifier: MIT
 # For license information, see the LICENSE.txt file in the project root.
-"""Unit tests for mods/potentials/biomass.py."""
+"""Unit tests for mods/cross_sec/biomass.py."""
 
 import logging
 
 import pandas as pd
 import pytest
 
-from mods.potentials.biomass import (
+from mods.cross_sec.biomass import (
     POTENTIAL_CARRIERS,
     resolve_factors,
     scale_biomass_potentials,

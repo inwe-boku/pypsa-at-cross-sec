@@ -426,25 +426,6 @@ mods:
   tyndp_cross_border_flow_limits:
     enable: true
 
-  # Scale regional biomass potentials to probe the sensitivity of the system to
-  # biomass availability. Applied to biomass_potentials_{horizon}.csv after
-  # build_biomass_potentials; a factor of 1.0 reproduces the unscaled
-  # ENSPRESO/Eurostat potentials. See docs-at/explanations/renewable-energy-potentials/
-  # biomass-potentials.md and config/config.sensitivities-biomass.yaml.
-  biomass_potential_scaling:
-    enable: true
-    carriers:                        # columns of biomass_potentials_{horizon}.csv to scale
-    - solid biomass                  # upper bound (e_sum_min 0)
-    - biogas                         # upper bound (e_sum_min 0)
-    # municipal solid waste is deliberately excluded: it is mixed waste (partly
-    # non-biogenic) incinerated as waste-to-energy, not a biomass feedstock whose
-    # availability this sensitivity is meant to probe.
-    - unsustainable solid biomass    # must-run (e_sum_min == e_sum_max)
-    - unsustainable biogas           # must-run (e_sum_min == e_sum_max)
-    - unsustainable bioliquids       # must-run (e_sum_min == e_sum_max)
-    factors:                         # country code -> multiplier
-      default: 1.0                   # applied to every country without its own entry
-
   # enforce TYNDP NTC capacities as expansion lower bounds
   tyndp_lower_bounds:
     enable: true

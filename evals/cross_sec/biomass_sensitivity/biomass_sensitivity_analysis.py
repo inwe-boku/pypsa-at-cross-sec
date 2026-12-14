@@ -13,11 +13,11 @@ def _():
     import pandas as pd
     import plotly.express as px
 
-    # cwd is the repo root (`pixi run marimo edit evals/biomass_sensitivity/...`),
+    # cwd is the repo root (`pixi run marimo edit evals/cross_sec/biomass_sensitivity/...`),
     # matching the existing .marimo/*.py notebooks, which also use repo-root-relative
     # paths rather than paths relative to the notebook file itself. The helper module
     # lives next to this notebook; the campaign it is pointed at is chosen below.
-    sys.path.insert(0, "evals/biomass_sensitivity")
+    sys.path.insert(0, "evals/cross_sec/biomass_sensitivity")
     import biomass_sensitivity_helpers as bsh
 
     return bsh, mo, np, pd, px
@@ -56,8 +56,8 @@ def _(mo):
 
     | Campaign (`results/` subfolder) | Config | Scaled countries |
     | --- | --- | --- |
-    | `biomass-sensitivities` | `config/config.sensitivities-biomass.yaml` | all modelled countries |
-    | `biomass-at-sensitivities` | `config/config.sensitivities-biomass-at.yaml` | Austria only |
+    | `biomass-sensitivities` | `config/config.biomass-sensitivities.yaml` | all modelled countries |
+    | `biomass-at-sensitivities` | `config/config.biomass-at-sensitivities.yaml` | Austria only |
 
     Pick the campaign and the region the evaluation covers below — both are echoed in
     every plot subtitle so exported figures stay self-describing.
@@ -194,8 +194,8 @@ def _(mo, not_solved):
         [
             mo.md(
                 f"**{len(not_solved)}** scenario/year combinations are not solved "
-                "(either genuinely infeasible, or not yet attempted by the background "
-                "campaign):"
+                "(*infeasible*; *failed* for another reason, e.g. a time limit; "
+                "*incomplete*, i.e. still running or aborted; or *not run* yet):"
             ),
             mo.ui.table(
                 not_solved[
@@ -230,7 +230,7 @@ def _(mo):
     bucketed by the sector mapping above and summed across the regions in scope.
     `municipal solid waste` is excluded throughout this notebook: it is mixed waste
     incinerated as waste-to-energy, not a biomass feedstock, and is deliberately not
-    scaled by `mods.biomass_potential_scaling` either (see `config/config.at.yaml`).
+    scaled by `mods.cross_sec.biomass_potential_scaling` either (see `config/config.cross-sec.yaml`).
 
     **Under the "Austria" scope** this is biomass *consumed* in Austria, which
     includes biomass railed in from abroad over `solid biomass transport` links.

@@ -14,3 +14,6 @@ Before asking for a review for this PR make sure to complete the following check
 - [ ] For significant model changes (new functionality, noticeably different results, or changed inputs), a brief entry has been added to `CHANGELOG.AT.md`. Small fixes, refactoring, performance, tooling, CI and docs need no entry until the 1.0 release.
 - [ ] For new data sources or versions, [these instructions](https://pypsa-eur.readthedocs.io/en/latest/data_sources) have been followed.
 - [ ] New logic is documented in the appropriate `docs-at/` files.
+<!-- --- START: Block Maintained by Cross-Sec --- -->
+- [ ] Cross-Sec changes: the description is in `CHANGELOG.cross-sec.md` instead of `CHANGELOG.AT.md`, and new logic is documented in `docs-cross-sec/` instead of `docs-at/`. Leave the two `CHANGELOG.AT.md` and `docs-at/` items unchecked.
+<!-- --- END: Block Maintained by Cross-Sec --- -->

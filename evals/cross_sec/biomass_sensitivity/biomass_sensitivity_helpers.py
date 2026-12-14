@@ -16,10 +16,10 @@ the source ``.nc`` file is newer than it, so results stay in sync as
 Two campaigns share these helpers and the notebook:
 
 ``results/biomass-sensitivities``
-    ``config/config.sensitivities-biomass.yaml``, scenarios ``BIO_<factor>``. The
+    ``config/config.biomass-sensitivities.yaml``, scenarios ``BIO_<factor>``. The
     factor scales biomass potentials in *every* modelled country.
 ``results/biomass-at-sensitivities``
-    ``config/config.sensitivities-biomass-at.yaml``, scenarios ``BIO_AT_<factor>``.
+    ``config/config.biomass-at-sensitivities.yaml``, scenarios ``BIO_AT_<factor>``.
     The factor scales Austrian potentials only; everything else stays unscaled.
 
 Every extracted metric carries a ``location`` (the AT10/NUTS-style region code, e.g.
@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -48,13 +48,13 @@ RESULTS_ROOT = REPO_ROOT / "results"
 PLANNING_HORIZONS = ["2025", "2030", "2040", "2050"]
 
 # Buses where the biomass *resource* generators sit (upper-bound / must-run
-# generators from `biomass_potentials_{horizon}.csv`, see `mods/potentials/biomass.py`).
+# generators from `biomass_potentials_{horizon}.csv`, see `mods/cross_sec/biomass.py`).
 # Downstream buses such as "solid biomass for industry" are fed *from* these via a
 # Link and are deliberately excluded here to avoid double-counting the same primary
 # energy twice.
 #
 # "municipal solid waste" is deliberately excluded, mirroring
-# `mods.biomass_potential_scaling.carriers` in config/config.at.yaml: it is mixed
+# `mods.cross_sec.biomass_potential_scaling.carriers` in config/config.cross-sec.yaml: it is mixed
 # waste (partly non-biogenic) incinerated as waste-to-energy, not a biomass feedstock
 # whose availability this sensitivity scales or is meant to evaluate.
 BIOMASS_PRIMARY_BUS_CARRIERS = ["solid biomass", "biogas"]
@@ -79,12 +79,6 @@ REGION_SCOPES: dict[str, str | None] = {
 # mtime check alone can't catch that, since the source .nc file didn't change).
 CACHE_VERSION = 3
 
-# (network, solve log) per planning horizon, relative to a scenario folder. The second
-# entry is the naming of campaigns solved before the PyPSA-Eur v2026.11 merge.
-RESULT_LAYOUTS = (
-    ("networks/solved_{year}.nc", "logs/solve_network/python_{year}.log"),
-    ("networks/base_s_adm__none_{year}.nc", "logs/base_s_adm__none_{year}_python.log"),
-)
 TERMINATION_RE = re.compile(r"Termination condition:\s*(\S+)")
 
 
@@ -174,25 +168,24 @@ def result_paths(scenario_dir: Path, year: str) -> tuple[Path, Path]:
     Returns
     -------
     :
-        Network and log path in the first layout of ``RESULT_LAYOUTS`` whose log
-        exists, or in the current layout if the year has not been solved.
+        Network and log path, whether or not the files exist.
     """
-    candidates = [
-        tuple(scenario_dir / part.format(year=year) for part in layout)
-        for layout in RESULT_LAYOUTS
-    ]
-    return next((c for c in candidates if c[1].exists()), candidates[0])
+    return (
+        scenario_dir / "networks" / f"solved_{year}.nc",
+        scenario_dir / "logs" / "solve_network" / f"python_{year}.log",
+    )
 
 
 def parse_solve_status(scenario_dir: Path) -> pd.DataFrame:
     """
     Determine the solve status of every planning horizon for one scenario.
 
-    Reads the Snakemake ``solve_sector_network`` python log per year. A missing log
+    Reads the Snakemake ``solve_network`` python log per year. A missing log
     means the year has not been attempted yet; a log without an "optimal" termination
-    condition means the solve failed (most commonly infeasible at low biomass
-    availability); a log reporting "optimal" whose network file is missing means a run
-    that was killed mid-write.
+    condition yet means the solve is running or was aborted, and so does a log reporting
+    "optimal" whose network file is missing. Only a termination condition that names
+    infeasibility counts as infeasible; any other one (e.g. a time limit or a solver
+    error) means the solve failed for another reason.
 
     Parameters
     ----------
@@ -204,7 +197,7 @@ def parse_solve_status(scenario_dir: Path) -> pd.DataFrame:
     -------
     :
         One row per planning horizon with columns ``year``, ``status`` (one of
-        "optimal", "infeasible", "not run", "incomplete") and ``termination_condition``
+        "optimal", "infeasible", "failed", "not run", "incomplete") and ``termination_condition``
         (raw string from the log, or ``None``).
     """
     rows = []
@@ -226,10 +219,12 @@ def parse_solve_status(scenario_dir: Path) -> pd.DataFrame:
 
         if termination_condition == "optimal" and network_path.exists():
             status = "optimal"
-        elif termination_condition == "optimal":
+        elif termination_condition in (None, "optimal"):
             status = "incomplete"
-        else:
+        elif termination_condition.startswith("infeasible"):
             status = "infeasible"
+        else:
+            status = "failed"
 
         rows.append(
             {

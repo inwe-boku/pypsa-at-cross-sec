@@ -92,7 +92,7 @@ def scale_biomass_potentials(potentials: pd.DataFrame, params: dict) -> pd.DataF
     """
     Scale the configured biomass potential columns per country.
 
-    Gated behind ``mods.biomass_potential_scaling.enable``. The table is indexed by
+    Gated behind ``mods.cross_sec.biomass_potential_scaling.enable``. The table is indexed by
     model region (``AT111``, ``DE1``, ``AL``, ...); the country of a region is its
     first two characters, so the same factors apply to every clustering mode.
 
@@ -102,7 +102,7 @@ def scale_biomass_potentials(potentials: pd.DataFrame, params: dict) -> pd.DataF
         Biomass potentials in MWh/a, indexed by model region, as written by
         ``build_biomass_potentials``.
     params
-        The ``mods.biomass_potential_scaling`` config section with the keys
+        The ``mods.cross_sec.biomass_potential_scaling`` config section with the keys
         ``enable``, ``carriers`` and ``factors``.
 
     Returns

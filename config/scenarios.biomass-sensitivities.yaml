@@ -12,9 +12,9 @@
 # steps of 0.25 above it (13 runs); BIO_100 is the unscaled reference run.
 #
 # Run with:
-#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.sensitivities-biomass.yaml
+#   pixi run snakemake all_at -call --configfile config/config.sensitivities.yaml config/config.biomass-sensitivities.yaml
 #
-# The carrier list and `enable` flag are inherited from config/config.at.yaml.
+# The carrier list and `enable` flag are inherited from config/config.cross-sec.yaml.
 #
 # The campaign config also overrides `biomass.share_unsustainable_use_retained`
 # (0 in every year) and `biomass.share_sustainable_potential_available` (1 in
@@ -42,103 +42,117 @@
 #
 # The robust alternative is to leave the island countries at 1.0 and give
 # explicit `factors` entries for the countries under study, as
-# config/config.sensitivities-biomass-at.yaml does for Austria.
+# config/config.biomass-at-sensitivities.yaml does for Austria.
 #
 # To restrict the scaling to Austria, give a country entry alongside the default:
 #
 #   mods:
-#     biomass_potential_scaling:
-#       factors:
-#         default: 1.0
-#         AT: 0.6
+#     cross_sec:
+#       biomass_potential_scaling:
+#         factors:
+#           default: 1.0
+#           AT: 0.6
 
 BIO_060:
   description: Biomass availability at 60% of the reference (factor 0.6) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 0.6
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 0.6
 
 BIO_070:
   description: Biomass availability at 70% of the reference (factor 0.7) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 0.7
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 0.7
 
 BIO_080:
   description: Biomass availability at 80% of the reference (factor 0.8) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 0.8
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 0.8
 
 BIO_090:
   description: Biomass availability at 90% of the reference (factor 0.9) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 0.9
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 0.9
 
 BIO_100:
   description: Reference run, unscaled biomass potential (factor 1.0)
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 1
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 1
 
 BIO_125:
   description: Biomass availability at 125% of the reference (factor 1.25) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 1.25
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 1.25
 
 BIO_150:
   description: Biomass availability at 150% of the reference (factor 1.5) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 1.5
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 1.5
 
 BIO_175:
   description: Biomass availability at 175% of the reference (factor 1.75) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 1.75
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 1.75
 
 BIO_200:
   description: Biomass availability at 200% of the reference (factor 2) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 2
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 2
 
 BIO_225:
   description: Biomass availability at 225% of the reference (factor 2.25) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 2.25
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 2.25
 
 BIO_250:
   description: Biomass availability at 250% of the reference (factor 2.5) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 2.5
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 2.5
 
 BIO_275:
   description: Biomass availability at 275% of the reference (factor 2.75) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 2.75
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 2.75
 
 BIO_300:
   description: Biomass availability at 300% of the reference (factor 3) in all modelled countries
   mods:
-    biomass_potential_scaling:
-      factors:
-        default: 3
+    cross_sec:
+      biomass_potential_scaling:
+        factors:
+          default: 3

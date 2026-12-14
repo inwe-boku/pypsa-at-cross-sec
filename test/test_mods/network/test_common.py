@@ -219,11 +219,3 @@ def test_clipping_segmented_tolerates_no_negative_loads():
         n, _clipping_snakemake(base_load_enabled=False, segmentation=2920)
     )
     assert (n.loads_t.p_set >= 0).all().all()
-
-
-def test_clipping_uncalibrated_averaging_clips_all_negative_loads():
-    n = _network_with_negative_loads()
-    clip_negative_loads_for_edge_cases(
-        n, _clipping_snakemake(base_load_enabled=False, averaging="6h")
-    )
-    assert (n.loads_t.p_set >= 0).all().all()

@@ -37,7 +37,7 @@ times of your own runs.
 
 ## Add a sensitivity
 
-1. Create a branch from `main-sensitivities`.
+1. Create a branch from `main`.
 2. Add one entry per sensitivity to a scenarios file and list the names in
    `run.name` of the overlay; point `run.scenarios.file` to that file.
 
